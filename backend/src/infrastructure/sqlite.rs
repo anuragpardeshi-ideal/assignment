@@ -146,6 +146,18 @@ impl ChallengeRepository for SqliteStore {
             _ => Err(AppError::Unauthorized),
         }
     }
+    async fn consume_for_development(&self, id: &str, now: i64) -> Result<String> {
+        // Atomic and single-use, with the same expiry and attempt limit as code verification.
+        sqlx::query("UPDATE login_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL AND expires_at > ? AND failed_attempts < 5 RETURNING user_id")
+            .bind(now)
+            .bind(id)
+            .bind(now)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(db_error)?
+            .map(|row| row.get("user_id"))
+            .ok_or(AppError::Unauthorized)
+    }
     async fn revoke(&self, id: &str) -> Result<()> {
         sqlx::query("DELETE FROM login_challenges WHERE id = ?")
             .bind(id)

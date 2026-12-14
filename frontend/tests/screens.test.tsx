@@ -29,6 +29,30 @@ describe('screens', () => {
     await user.click(screen.getByRole('button', { name: 'Verify and sign in' }))
     expect(onLogin).toHaveBeenCalledWith(expect.objectContaining({ access_token: 'token' }))
   })
+  it('can skip verification in local development after password login', async () => {
+    const user = userEvent.setup()
+    const onLogin = vi.fn()
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(json({ login_challenge_id: 'challenge', expires_in: 300 }))
+      .mockResolvedValueOnce(
+        json({ access_token: 'dev-token', user: { name: 'Admin', role: 'admin' } }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    render(<Login onLogin={onLogin} />)
+    await user.type(screen.getByLabelText('Email address'), 'admin@example.com')
+    await user.type(screen.getByLabelText('Password'), 'AdminDemo!2026')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Skip verification for now' }))
+    expect(fetch).toHaveBeenLastCalledWith(
+      '/api/dev/auth/skip-2fa',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ login_challenge_id: 'challenge' }),
+      }),
+    )
+    expect(onLogin).toHaveBeenCalledWith(expect.objectContaining({ access_token: 'dev-token' }))
+  })
   it('shows empty, cached and server-denied states', async () => {
     const user = userEvent.setup()
     vi.stubGlobal(

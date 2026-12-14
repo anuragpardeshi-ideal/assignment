@@ -491,6 +491,53 @@ async fn validation_and_sql_injection_payloads_do_not_change_authority() {
 }
 
 #[tokio::test]
+async fn development_skip_is_single_use_and_respects_expiry() {
+    let app = TestApp::new().await;
+    let (id, code) = app.challenge(false).await;
+    let body = json!({"login_challenge_id": id});
+    let (status, session) = app
+        .call("POST", "/dev/auth/skip-2fa", None, Some(body.clone()))
+        .await;
+    assert_eq!(status, 200);
+    assert_eq!(session["user"]["email"], "admin@example.com");
+    assert!(session["access_token"].as_str().is_some());
+    assert_eq!(
+        app.call("POST", "/dev/auth/skip-2fa", None, Some(body))
+            .await
+            .0,
+        401
+    );
+    assert_eq!(
+        app.call(
+            "POST",
+            "/auth/verify-2fa",
+            None,
+            Some(json!({"login_challenge_id": id, "code": code}))
+        )
+        .await
+        .0,
+        401
+    );
+    let (expired_id, _) = app.challenge(true).await;
+    sqlx::query("UPDATE login_challenges SET expires_at = 0 WHERE id = ?")
+        .bind(&expired_id)
+        .execute(&app.store.pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        app.call(
+            "POST",
+            "/dev/auth/skip-2fa",
+            None,
+            Some(json!({"login_challenge_id": expired_id}))
+        )
+        .await
+        .0,
+        401
+    );
+}
+
+#[tokio::test]
 async fn development_routes_are_absent_when_disabled_and_seed_is_idempotent() {
     let mut app = TestApp::new().await;
     let before = app
@@ -527,11 +574,23 @@ async fn development_routes_are_absent_when_disabled_and_seed_is_idempotent() {
     );
     assert_eq!(
         call(
-            production_routes,
+            production_routes.clone(),
             "GET",
             "/dev/email-logs/latest?login_challenge_id=x",
             None,
             None
+        )
+        .await
+        .0,
+        404
+    );
+    assert_eq!(
+        call(
+            production_routes,
+            "POST",
+            "/dev/auth/skip-2fa",
+            None,
+            Some(json!({"login_challenge_id":"x"}))
         )
         .await
         .0,

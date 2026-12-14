@@ -13,6 +13,8 @@ pub trait ChallengeRepository: Send + Sync {
     async fn create(&self, challenge: &Challenge) -> Result<()>;
     // Verification, attempt accounting and consumption must be one atomic operation.
     async fn consume(&self, id: &str, digest: &str, now: i64) -> Result<String>;
+    // Only exposed through a development-only route after password login.
+    async fn consume_for_development(&self, id: &str, now: i64) -> Result<String>;
     async fn revoke(&self, id: &str) -> Result<()>;
 }
 #[async_trait]

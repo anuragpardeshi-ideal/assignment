@@ -44,7 +44,8 @@ pub fn router(state: Arc<AppState>) -> Router {
     if state.config.development {
         routes = routes
             .route("/seed/users", post(controllers::seed))
-            .route("/dev/email-logs/latest", get(controllers::email));
+            .route("/dev/email-logs/latest", get(controllers::email))
+            .route("/dev/auth/skip-2fa", post(controllers::skip_verification));
     }
     let origin: HeaderValue = state
         .config

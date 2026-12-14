@@ -18,6 +18,11 @@ pub struct VerifyRequest {
     pub login_challenge_id: String,
     pub code: String,
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SkipVerificationRequest {
+    pub login_challenge_id: String,
+}
 #[derive(Serialize)]
 pub struct UserResponse {
     pub id: String,

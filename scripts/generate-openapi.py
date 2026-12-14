@@ -20,6 +20,7 @@ schemas = {
     'LoginRequest': obj({'email': string(format='email', maxLength=254), 'password': string(format='password', maxLength=1024)}),
     'LoginResponse': obj({'login_challenge_id': uuid, 'expires_in': {'type': 'integer', 'const': 300}}),
     'VerifyRequest': obj({'login_challenge_id': uuid, 'code': string(pattern='^[0-9]{6}$')}),
+    'SkipVerificationRequest': obj({'login_challenge_id': uuid}),
     'TokenResponse': obj({'access_token': string(), 'token_type': string(const='Bearer'), 'expires_in': {'type': 'integer', 'const': 900}, 'user': ref('User')}),
     'DevEmail': obj({'login_challenge_id': uuid, 'to': string(format='email'), 'code': string()}),
     'CreateTaskRequest': obj({'title': string(minLength=1, maxLength=200), 'description': string(maxLength=2000), 'priority': string(enum=['high', 'medium', 'low'])}, ['title']),
@@ -44,6 +45,7 @@ route('/health', 'get', 'Process liveness', 'Health', auth=False)
 route('/seed/users', 'post', 'Create development users idempotently', 'UserList', auth=False, description='Registered only in development. Existing accounts and tasks are preserved.')
 route('/auth/login', 'post', 'Begin email verification; no JWT yet', 'LoginResponse', 'LoginRequest', auth=False)
 route('/auth/verify-2fa', 'post', 'Consume verification challenge and receive JWT', 'TokenResponse', 'VerifyRequest', auth=False)
+route('/dev/auth/skip-2fa', 'post', 'Skip email code after password login in local development only', 'TokenResponse', 'SkipVerificationRequest', auth=False, description='Absent outside development. Consumes an unexpired, unused login challenge exactly once.')
 mail = route('/dev/email-logs/latest', 'get', 'Read matching development email', 'DevEmail', auth=False, description='Registered only in development. Messages expire after five minutes.')
 mail['parameters'] = [{'name': 'login_challenge_id', 'in': 'query', 'required': True, 'schema': uuid}]
 route('/tasks', 'post', 'Create a task (admin only)', 'Task', 'CreateTaskRequest', status=201)

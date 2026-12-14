@@ -46,6 +46,24 @@ pub async fn verify(
         user: user.into(),
     }))
 }
+pub async fn skip_verification(
+    State(s): State<Arc<AppState>>,
+    ApiJson(body): ApiJson<SkipVerificationRequest>,
+) -> Result<Json<TokenResponse>> {
+    if !s.config.development {
+        return Err(AppError::NotFound);
+    }
+    let (token, user) = s
+        .auth
+        .skip_for_development(&body.login_challenge_id)
+        .await?;
+    Ok(Json(TokenResponse {
+        access_token: token,
+        token_type: "Bearer",
+        expires_in: 900,
+        user: user.into(),
+    }))
+}
 pub async fn email(
     State(s): State<Arc<AppState>>,
     query: std::result::Result<Query<EmailQuery>, axum::extract::rejection::QueryRejection>,

@@ -785,6 +785,18 @@ cargo run --locked --manifest-path backend/Cargo.toml -- migrate</code></pre>
           <pre><code>{"login_challenge_id":"UUID","to":"admin@example.com","code":"123456"}</code></pre>
         </details>
         <details>
+          <summary><span class="verb">POST</span> /dev/auth/skip-2fa</summary>
+          <pre><code>{"login_challenge_id":"UUID"}
+
+// 200: same token response as /auth/verify-2fa</code></pre>
+          <p>
+            Use “Skip verification for now” on the login screen if you cannot
+            use a sample email. This route exists only in local development,
+            after password login. It accepts one unexpired challenge, consumes
+            it atomically, and is absent in production.
+          </p>
+        </details>
+        <details>
           <summary><span class="verb">POST</span> /auth/verify-2fa</summary>
           <pre><code>{"login_challenge_id":"UUID","code":"123456"}
 

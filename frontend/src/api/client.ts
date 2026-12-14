@@ -72,6 +72,8 @@ export function createApi(token?: string, onUnauthorized?: () => void) {
       request<Challenge>('/auth/login', { email, password }),
     verify: (login_challenge_id: string, code: string) =>
       request<Session>('/auth/verify-2fa', { login_challenge_id, code }),
+    skipVerification: (login_challenge_id: string) =>
+      request<Session>('/dev/auth/skip-2fa', { login_challenge_id }),
     email: (id: string) =>
       request<{ code: string; to: string }>(
         `/dev/email-logs/latest?login_challenge_id=${encodeURIComponent(id)}`,

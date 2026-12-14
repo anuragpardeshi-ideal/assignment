@@ -47,6 +47,18 @@ export function Login({ onLogin }: { onLogin: (session: Session) => void }) {
       setBusy(false)
     }
   }
+  async function skipVerification() {
+    if (!challenge) return
+    setBusy(true)
+    setNotice(null)
+    try {
+      onLogin(await api.skipVerification(challenge.login_challenge_id))
+    } catch (error) {
+      setNotice({ kind: 'error', message: messageOf(error) })
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <main className="login-layout">
       <section className="intro">
@@ -149,6 +161,16 @@ export function Login({ onLogin }: { onLogin: (session: Session) => void }) {
             >
               {challenge ? 'View development email' : 'Create demo users'}
             </button>
+            {challenge && (
+              <button
+                className="text-button"
+                type="button"
+                disabled={busy}
+                onClick={() => void skipVerification()}
+              >
+                Skip verification for now
+              </button>
+            )}
             <a href="/docs/" target="_blank" rel="noreferrer">
               Setup guide and demo credentials
             </a>

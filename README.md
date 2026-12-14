@@ -21,7 +21,7 @@ Click **Create demo users**. The local accounts are:
 | Admin | `admin@example.com` | `AdminDemo!2026` |
 | James Bond | `jamesbond@example.com` | `BondDemo!2026` |
 
-Sign in as Admin. After submitting the password, click **View development email** to get the 2FA code, then verify. Create five tasks and assign three to James Bond. Sign out and sign in as James. His screen shows three tasks from the API. **Test create permission** produces a 403 message. **Refresh tasks** changes `cache.hit` from `false` to `true`.
+Sign in as Admin. After submitting the password, click **View development email** to get the 2FA code, then verify. If you cannot use the sample email, click **Skip verification for now** instead. This button works only in local development after a successful password login; it consumes the challenge once and is unavailable in production. Create five tasks and assign three to James Bond. Sign out and sign in as James. His screen shows three tasks from the API. **Test create permission** produces a 403 message. **Refresh tasks** changes `cache.hit` from `false` to `true`.
 
 These passwords and the email viewer work only in development. `make setup` creates an ignored `.env` containing random signing secrets. Do not publish `.env`.
 
@@ -43,7 +43,7 @@ For host development, run `make install-rust`, install Node 24, run `npm --prefi
 
 ## API workflow
 
-Routes are documented in [HTML](docs/index.html) and [OpenAPI JSON](docs/openapi.json). The main calls are `POST /seed/users`, `POST /auth/login`, `GET /dev/email-logs/latest?login_challenge_id=...`, `POST /auth/verify-2fa`, `POST /tasks`, `POST /tasks/assign`, and `GET /tasks/view-my-tasks`. Send `Authorization: Bearer TOKEN` to protected routes. A fresh run of `make acceptance` exercises all of them and confirms five total tasks, three James assignments, 403 for staff creation, and cache miss then hit.
+Routes are documented in [HTML](docs/index.html) and [OpenAPI JSON](docs/openapi.json). The main calls are `POST /seed/users`, `POST /auth/login`, `GET /dev/email-logs/latest?login_challenge_id=...`, `POST /auth/verify-2fa`, `POST /dev/auth/skip-2fa` (development only), `POST /tasks`, `POST /tasks/assign`, and `GET /tasks/view-my-tasks`. Send `Authorization: Bearer TOKEN` to protected routes. A fresh run of `make acceptance` exercises the full 2FA flow and confirms five total tasks, three James assignments, 403 for staff creation, and cache miss then hit.
 
 ### Final James Bond response
 

@@ -69,6 +69,21 @@ impl AuthService {
         tracing::info!(event = "login_verified", user_id = %user.id);
         Ok((token, user))
     }
+    pub async fn skip_for_development(&self, id: &str) -> Result<(String, User)> {
+        if Uuid::parse_str(id).is_err() {
+            return Err(AppError::Unauthorized);
+        }
+        let now = chrono::Utc::now().timestamp();
+        let user_id = self.challenges.consume_for_development(id, now).await?;
+        let user = self
+            .users
+            .by_id(&user_id)
+            .await?
+            .ok_or(AppError::Unauthorized)?;
+        let token = self.security.issue_token(&user.id, now)?;
+        tracing::info!(event = "development_2fa_skipped", user_id = %user.id);
+        Ok((token, user))
+    }
     pub async fn authenticate(&self, token: &str) -> Result<User> {
         let id = self.security.verify_token(token)?;
         self.users.by_id(&id).await?.ok_or(AppError::Unauthorized)
