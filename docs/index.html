@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Taskflow · Engineering guide</title>
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #213d48;
+        background: #f6f8f9;
+        font-size: 16px;
+        line-height: 1.75;
+        scroll-behavior: smooth;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      a {
+        color: #227363;
+        text-underline-offset: 4px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #439f85;
+        outline-offset: 4px;
+      }
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 255px;
+        background: #17343e;
+        color: #d0dfe2;
+        padding: 2.2rem 1.7rem;
+        overflow: auto;
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 1.6rem;
+        letter-spacing: -1px;
+        color: white;
+        text-decoration: none;
+      }
+      .logo span {
+        color: #9bdfba;
+      }
+      .edition {
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        color: #a7bec4;
+        margin: 0.5rem 0 2.5rem;
+      }
+      aside nav {
+        display: grid;
+        gap: 0.35rem;
+      }
+      aside nav a {
+        color: #c1d5d7;
+        text-decoration: none;
+        padding: 0.45rem 0.7rem;
+        font-size: 0.87rem;
+        border-radius: 5px;
+      }
+      aside nav a:hover {
+        background: #244650;
+        color: white;
+      }
+      .aside-footer {
+        border-top: 1px solid #36515a;
+        margin-top: 2.5rem;
+        padding-top: 1.2rem;
+        font-size: 0.75rem;
+        color: #9fb9c1;
+      }
+      main {
+        max-width: 1250px;
+        margin-left: 255px;
+        padding: 4rem 5vw 6rem;
+      }
+      .hero {
+        border-bottom: 1px solid #d8e3e4;
+        padding-bottom: 3rem;
+        margin-bottom: 3rem;
+      }
+      .kicker {
+        font-size: 0.73rem;
+        color: #337561;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.25;
+        letter-spacing: -0.6px;
+      }
+      h1 {
+        font-size: 3.5rem;
+        max-width: 740px;
+        margin: 1rem 0;
+      }
+      h2 {
+        font-size: 1.8rem;
+        margin: 0 0 1.25rem;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin-top: 1.8rem;
+      }
+      .lead {
+        font-size: 1.15rem;
+        color: #60767f;
+        max-width: 700px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.8rem;
+      }
+      .tag {
+        background: #e5efeb;
+        color: #365f52;
+        padding: 0.2rem 0.75rem;
+        border-radius: 5px;
+        font-size: 0.76rem;
+        font-weight: 600;
+      }
+      section {
+        scroll-margin-top: 2rem;
+        margin: 3rem 0 4rem;
+      }
+      .sub {
+        font-size: 0.88rem;
+        color: #637981;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #dce6e5;
+        border-radius: 10px;
+        padding: 1.4rem;
+      }
+      .panel h3 {
+        margin: 0 0 0.6rem;
+      }
+      .panel p {
+        margin: 0.4rem 0;
+      }
+      .callout {
+        border-left: 3px solid #4a9e78;
+        background: #eaf3ed;
+        padding: 1rem 1.3rem;
+        margin: 1.4rem 0;
+        border-radius: 0 6px 6px 0;
+      }
+      .callout.note {
+        background: #edf2f7;
+        border-color: #658baa;
+      }
+      code {
+        font:
+          0.85em ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        background: #e9eef0;
+        padding: 0.15rem 0.35rem;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: #15333d;
+        color: #d9e9e9;
+        border-radius: 9px;
+        padding: 1.4rem;
+        overflow: auto;
+        line-height: 1.7;
+        font-size: 0.83rem;
+        position: relative;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+        overflow-wrap: normal;
+        font-size: inherit;
+      }
+      pre button {
+        float: right;
+        border: 1px solid #49636c;
+        background: #294651;
+        color: #dceee8;
+        border-radius: 5px;
+        padding: 0.25rem 0.6rem;
+        cursor: pointer;
+        font: inherit;
+        margin-left: 1rem;
+      }
+      .table-wrap {
+        overflow: auto;
+        border: 1px solid #dce6e5;
+        border-radius: 9px;
+        background: white;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.87rem;
+      }
+      th,
+      td {
+        padding: 0.85rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid #e7edec;
+        vertical-align: top;
+      }
+      th {
+        background: #edf3f1;
+        color: #426557;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td code {
+        white-space: nowrap;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.6rem;
+        margin: 1.5rem 0;
+      }
+      .flow > div {
+        background: #fff;
+        border: 1px solid #ccddd6;
+        border-top: 3px solid #437961;
+        border-radius: 6px;
+        padding: 1rem;
+        text-align: center;
+      }
+      .flow strong {
+        display: block;
+        font-size: 0.9rem;
+      }
+      .flow small {
+        display: block;
+        color: #6b8084;
+        font-size: 0.73rem;
+      }
+      .steps {
+        counter-reset: step;
+        list-style: none;
+        padding: 0;
+      }
+      .steps li {
+        counter-increment: step;
+        margin: 0.8rem 0;
+        padding: 0.8rem 1rem 0.8rem 3.2rem;
+        background: white;
+        border: 1px solid #e0e8e5;
+        border-radius: 7px;
+        position: relative;
+      }
+      .steps li:before {
+        content: counter(step);
+        position: absolute;
+        left: 1rem;
+        top: 0.9rem;
+        color: #43876b;
+        font-weight: 700;
+      }
+      details {
+        background: white;
+        border: 1px solid #dce6e5;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        margin: 0.75rem 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .verb {
+        font-size: 0.73rem;
+        display: inline-block;
+        min-width: 48px;
+        color: #28845d;
+        font-weight: 800;
+      }
+      .result {
+        font-size: 0.75rem;
+        color: #698079;
+      }
+      footer {
+        border-top: 1px solid #d8e3e4;
+        padding-top: 1.5rem;
+        font-size: 0.8rem;
+        color: #6f858a;
+      }
+      ul {
+        padding-left: 1.3rem;
+      }
+      li {
+        margin: 0.45rem 0;
+      }
+      .diagram {
+        padding: 1.4rem;
+        border: 1px dashed #a3bfb1;
+        border-radius: 10px;
+        color: #3f6353;
+        font-size: 0.9rem;
+      }
+      ::selection {
+        background: #b6e3cb;
+      }
+      @media (max-width: 1000px) {
+        aside {
+          width: 210px;
+          padding: 1.5rem 1rem;
+        }
+        main {
+          margin-left: 210px;
+          padding: 3rem 2rem;
+        }
+        h1 {
+          font-size: 2.7rem;
+        }
+        .flow {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 700px) {
+        aside {
+          position: relative;
+          width: auto;
+          padding: 1.2rem;
+        }
+        aside nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.15rem;
+        }
+        aside nav a {
+          padding: 0.3rem 0.5rem;
+          font-size: 0.78rem;
+        }
+        .edition {
+          margin: 0.3rem 0 1rem;
+        }
+        .aside-footer {
+          display: none;
+        }
+        main {
+          margin: 0;
+          padding: 2rem 1.2rem;
+        }
+        h1 {
+          font-size: 2.3rem;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        h2 {
+          font-size: 1.5rem;
+        }
+        section {
+          margin: 2.5rem 0;
+        }
+        .hero {
+          padding-bottom: 2rem;
+        }
+        .flow {
+          grid-template-columns: 1fr 1fr;
+        }
+        td,
+        th {
+          padding: 0.6rem;
+        }
+      }
+      @media print {
+        aside,
+        pre button {
+          display: none;
+        }
+        main {
+          margin: 0;
+          max-width: none;
+          padding: 0;
+        }
+        body {
+          background: white;
+          font-size: 11pt;
+        }
+        section {
+          break-inside: avoid;
+          margin: 1.5rem 0;
+        }
+        pre {
+          white-space: pre-wrap;
+          background: #f1f4f4;
+          color: #142d35;
+          border: 1px solid #ccc;
+        }
+        details {
+          break-inside: avoid;
+        }
+        a {
+          color: inherit;
+        }
+        h1 {
+          font-size: 28pt;
+        }
+        .hero {
+          padding: 0;
+        }
+        footer {
+          margin-top: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <a class="logo" href="#overview">taskflow<span>.</span></a>
+      <div class="edition">ENGINEERING FIELD GUIDE</div>
+      <nav aria-label="Documentation">
+        <a href="#overview">Overview</a><a href="#quickstart">Start locally</a
+        ><a href="#architecture">Architecture</a
+        ><a href="#data">Data &amp; migrations</a
+        ><a href="#authentication">Authentication</a
+        ><a href="#api">API reference</a
+        ><a href="#workflow">Assessment walkthrough</a
+        ><a href="#cache">Cache behavior</a
+        ><a href="#testing">Tests &amp; lint</a
+        ><a href="#security">Security controls</a
+        ><a href="#operations">Operations &amp; limits</a
+        ><a href="#troubleshooting">Troubleshooting</a>
+      </nav>
+      <div class="aside-footer">
+        Rust + React<br />Small application. Clear boundaries.<br />Local
+        development edition · December 2026
+      </div>
+    </aside>
+    <main>
+      <header id="overview" class="hero">
+        <div class="kicker">FULL-STACK TASK MANAGEMENT</div>
+        <h1>Simple to use.<br />Built to be understood.</h1>
+        <p class="lead">
+          A practical guide to running, testing, and extending Taskflow: a Rust
+          API and React interface with email verification, role-based access,
+          task assignment, and observable caching.
+        </p>
+        <div class="tags">
+          <span class="tag">Rust 1.100.1</span><span class="tag">Axum</span
+          ><span class="tag">React + TypeScript</span
+          ><span class="tag">SQLite</span
+          ><span class="tag">Docker hot reload</span>
+        </div>
+      </header>
+      <section id="quickstart">
+        <div class="kicker">GET RUNNING</div>
+        <h2>Your local workspace</h2>
+        <p>
+          Install Docker with Compose and Python 3, then run from the repository
+          root. The first build downloads Rust and Node dependencies. Later
+          starts reuse named volumes.
+        </p>
+        <pre><code>make dev-up
+# Application: http://localhost:5173
+# Rust API:    http://localhost:8080
+# This guide:  http://localhost:5173/docs/</code></pre>
+        <p>
+          <code>make setup</code> creates an untracked <code>.env</code> with
+          two independent random secrets. It preserves any existing
+          configuration. Both published ports bind only to the host loopback
+          interface.
+        </p>
+        <div class="grid">
+          <div class="panel">
+            <h3>Admin</h3>
+            <p>
+              <code>admin@example.com</code><br /><code>AdminDemo!2026</code>
+            </p>
+          </div>
+          <div class="panel">
+            <h3>James Bond · Staff</h3>
+            <p>
+              <code>jamesbond@example.com</code><br /><code
+                >BondDemo!2026</code
+              >
+            </p>
+          </div>
+        </div>
+        <p class="sub">
+          These are public assessment credentials, active only after development
+          seeding. Click “Create demo users” on the login screen. Repeated
+          seeding preserves existing users and tasks.
+        </p>
+        <pre><code>make dev-logs          # Follow logs
+make dev-down          # Stop containers; preserve database
+make migrate           # Apply migrations explicitly
+./mage migrate         # Equivalent Mage target (requires Go)
+# Or: PATH="$PWD/.tools/bin:$PATH" mage migrate</code></pre>
+        <h3>Host development</h3>
+        <p>
+          Docker contains its own toolchain. For IDE support or host tests,
+          install stable Rust and Node.js 24. A C compiler is needed for native
+          dependencies.
+        </p>
+        <pre><code>make install-rust
+source "$HOME/.cargo/env"
+npm --prefix frontend ci
+make setup
+make dev-api           # Terminal 1
+make dev-web           # Terminal 2</code></pre>
+        <p>
+          The installed compiler is Rust 1.100.1, the latest stable release at
+          implementation time. <code>rust-toolchain.toml</code> selects stable;
+          the development Dockerfile pins 1.100.1. Update both deliberately when
+          adopting another release.
+        </p>
+      </section>
+      <section id="architecture">
+        <div class="kicker">DESIGN</div>
+        <h2>Clean Architecture, kept small</h2>
+        <p>
+          Domain logic owns the rules. Application services coordinate use cases
+          through interfaces. Infrastructure implements persistence,
+          cryptography, caching, and email. Controllers translate HTTP contracts
+          into service calls.
+        </p>
+        <div class="flow">
+          <div>
+            <strong>Controllers</strong
+            ><small>HTTP, DTOs, response codes</small>
+          </div>
+          <div>
+            <strong>Services</strong
+            ><small>Use cases &amp; authorization</small>
+          </div>
+          <div>
+            <strong>Ports</strong><small>Repository / security contracts</small>
+          </div>
+          <div>
+            <strong>Adapters</strong><small>SQLite, JWT, SMTP, cache</small>
+          </div>
+        </div>
+        <div class="diagram">
+          <strong>Dependency rule:</strong> services depend on domain types and
+          ports; infrastructure depends on those ports. The composition root in
+          <code>lib.rs</code> wires concrete adapters. Domain code does not
+          import Axum, SQLx, or email libraries.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Responsibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>backend/src/domain/</code></td>
+                <td>
+                  Users, roles, tasks, errors, title validation, administrator
+                  rule.
+                </td>
+              </tr>
+              <tr>
+                <td><code>backend/src/application/</code></td>
+                <td>
+                  AuthService, TaskService, and focused repository/service
+                  ports.
+                </td>
+              </tr>
+              <tr>
+                <td><code>backend/src/infrastructure/</code></td>
+                <td>
+                  SQLite repositories, Argon2id/JWT/HMAC, memory cache,
+                  development and SMTP mailers.
+                </td>
+              </tr>
+              <tr>
+                <td><code>backend/src/http/</code></td>
+                <td>
+                  Controllers, explicit request/response DTOs, JWT extractor,
+                  rate limits, error mapping.
+                </td>
+              </tr>
+              <tr>
+                <td><code>frontend/src/api/</code></td>
+                <td>
+                  Typed HTTP client, authentication headers, structured API
+                  errors.
+                </td>
+              </tr>
+              <tr>
+                <td><code>frontend/src/pages/</code></td>
+                <td>Login, Admin, and My Tasks screens.</td>
+              </tr>
+              <tr>
+                <td><code>frontend/src/components/</code></td>
+                <td>Shared task list and feedback components.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>SOLID in practice</h3>
+        <p>
+          Controllers, services, and adapters have distinct responsibilities.
+          Separate user, challenge, and task repository interfaces keep
+          consumers focused. The SMTP and development mailers satisfy the same
+          contract. Services receive dependencies explicitly; replacing an
+          adapter does not require rewriting domain rules.
+        </p>
+        <p>
+          Comments explain security and concurrency decisions. We avoid generic
+          repository frameworks, unnecessary abstractions, and domain logic
+          hidden in controllers.
+        </p>
+      </section>
+      <section id="data">
+        <div class="kicker">PERSISTENCE</div>
+        <h2>Three tables. Explicit invariants.</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Fields and constraints</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>users</code></td>
+                <td>
+                  UUID, name, unique normalized email, Argon2id password hash,
+                  checked admin/staff role, UTC creation timestamp.
+                </td>
+              </tr>
+              <tr>
+                <td><code>login_challenges</code></td>
+                <td>
+                  UUID, user foreign key, keyed code digest, expiry, failure
+                  count, consumption timestamp.
+                </td>
+              </tr>
+              <tr>
+                <td><code>tasks</code></td>
+                <td>
+                  UUID, 1–200 character title, description up to 2,000
+                  characters, creator/assignee foreign keys, UTC timestamps. One
+                  optional assignee.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          SQLx applies versioned migrations from
+          <code>backend/migrations/</code>, tracking checksums in its migration
+          table. Migrations run on API startup and through the explicit command
+          below. Add a new numbered migration to evolve the schema; do not edit
+          one already applied.
+        </p>
+        <pre><code>make migrate
+# Host equivalent; reads the root .env:
+cargo run --locked --manifest-path backend/Cargo.toml -- migrate</code></pre>
+        <p>
+          SQLite uses foreign keys, WAL mode, a bounded connection pool, and a
+          busy timeout. Bulk assignment is a transaction: a missing task rolls
+          back every change. Development data lives in Docker volume
+          <code>taskflow_task_data</code>; host data lives under
+          <code>.data/</code>.
+        </p>
+        <div class="callout">
+          Five tasks and three assignments are acceptance-test fixtures. The
+          application does not enforce those numbers as business limits.
+        </div>
+      </section>
+      <section id="authentication">
+        <div class="kicker">IDENTITY</div>
+        <h2>Password, then email verification</h2>
+        <ol class="steps">
+          <li>
+            Submit email and password. Unknown accounts perform dummy password
+            verification and return the same generic failure.
+          </li>
+          <li>
+            Generate a cryptographically random six-digit code and UUID
+            challenge. Store an HMAC-SHA256 digest bound to that challenge,
+            using a secret separate from the JWT key.
+          </li>
+          <li>
+            Deliver the code to the local development outbox or production SMTP
+            adapter. Return the challenge ID and a five-minute expiry, without a
+            JWT.
+          </li>
+          <li>
+            Verify the code. One atomic database statement checks expiry,
+            accounts for failed attempts, and consumes a successful challenge.
+            Five wrong attempts block it.
+          </li>
+          <li>
+            Return a signed HS256 JWT with a 15-minute expiry, issuer, audience,
+            and subject. Every authenticated request verifies these claims and
+            loads the user's current role.
+          </li>
+        </ol>
+        <p>
+          A new login invalidates previous active challenges for that user.
+          Codes cannot be reused; simultaneous verification can issue only one
+          token. Failed email delivery revokes its challenge.
+        </p>
+        <div class="callout note">
+          <strong>Browser token handling:</strong> the access token stays in
+          React memory and travels in the Authorization header. It is not saved
+          to localStorage or cookies. Reloading requires login again. Logout
+          clears local state; a previously copied token remains valid until
+          expiry. This scope has no refresh-token or server-side
+          session-revocation flow.
+        </div>
+        <p>
+          The development email endpoint deliberately exposes codes for
+          assessment. It is registered only in development, bounded to 100
+          messages, expires messages after five minutes, and is rate limited.
+          Never expose this mode on a public network. Email verification is
+          weaker than phishing-resistant MFA; production requirements may call
+          for passkeys or TOTP.
+        </p>
+      </section>
+      <section id="api">
+        <div class="kicker">CONTRACTS</div>
+        <h2>API reference</h2>
+        <p>
+          Base URL: <code>http://localhost:8080</code>. The Vite proxy forwards
+          frontend <code>/api/*</code> requests here. Authenticated requests use
+          <code>Authorization: Bearer TOKEN</code>. Download the
+          <a href="openapi.json">OpenAPI contract</a> for an API client.
+        </p>
+        <details open>
+          <summary>
+            <span class="verb">POST</span> /seed/users
+            <span class="result">· development only</span>
+          </summary>
+          <p>
+            Idempotently creates Admin and James Bond. Returns public user DTOs,
+            including IDs and roles, without password hashes. Existing passwords
+            and task data are preserved.
+          </p>
+          <pre><code>curl -sS -X POST http://localhost:8080/seed/users</code></pre>
+        </details>
+        <details>
+          <summary><span class="verb">POST</span> /auth/login</summary>
+          <pre><code>{"email":"admin@example.com","password":"AdminDemo!2026"}
+
+// 200
+{"login_challenge_id":"UUID","expires_in":300}</code></pre>
+          <p>
+            Invalid credentials return 401; rate limits return 429. No access
+            token is returned here.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="verb">GET</span> /dev/email-logs/latest
+          </summary>
+          <p>
+            Pass <code>?login_challenge_id=UUID</code>. Returns the
+            corresponding development message; returns 404 when absent or
+            expired. The entire route is absent outside development.
+          </p>
+          <pre><code>{"login_challenge_id":"UUID","to":"admin@example.com","code":"123456"}</code></pre>
+        </details>
+        <details>
+          <summary><span class="verb">POST</span> /auth/verify-2fa</summary>
+          <pre><code>{"login_challenge_id":"UUID","code":"123456"}
+
+// 200
+{
+  "access_token":"SIGNED_JWT",
+  "token_type":"Bearer",
+  "expires_in":900,
+  "user":{"id":"UUID","name":"Admin","email":"admin@example.com","role":"admin"}
+}</code></pre>
+          <p>
+            Invalid, exhausted, expired, or consumed challenges return 401.
+            Preserve leading zeroes by sending the code as a string.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="verb">POST</span> /tasks
+            <span class="result">· administrator</span>
+          </summary>
+          <pre><code>{"title":"Review architecture","description":"Check service boundaries.","priority":"high"}
+
+// 201: created task DTO
+{
+  "id":"UUID","title":"Review architecture",
+  "description":"Check service boundaries.",
+  "created_by":"ADMIN_UUID","created_by_id":"ADMIN_UUID","assigned_to":null,
+  "assigned_to_id":null,"status":"todo","priority":"high",
+  "created_at":1797200000,"updated_at":1797200000
+}</code></pre>
+          <p>
+            Rejects blank or oversized text and unknown input fields. Staff
+            receives 403.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="verb">POST</span> /tasks/assign
+            <span class="result">· administrator</span>
+          </summary>
+          <pre><code>{"task_ids":["UUID_1","UUID_2","UUID_3"],"assignee_id":"JAMES_UUID"}
+
+// 200
+{"message":"Tasks assigned successfully."}</code></pre>
+          <p>
+            Accepts 1–100 distinct task UUIDs and an existing staff user. All
+            assignments commit together. Reassignment invalidates caches for old
+            and new owners.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="verb">GET</span> /tasks/view-my-tasks
+            <span class="result">· authenticated</span>
+          </summary>
+          <pre><code>{"user":{"email":"jamesbond@example.com","role":"staff"},
+"tasks":[],"summary":{"total_assigned_tasks":0},
+"total":0,"cache":{"hit":false}}</code></pre>
+          <p>
+            Returns only the authenticated user's tasks. The client cannot
+            select another user's ID. A second call before expiry or
+            invalidation returns <code>cache.hit = true</code>.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="verb">GET</span> /tasks &amp; /users?role=staff
+            <span class="result">· administrator</span>
+          </summary>
+          <p>
+            <code>/tasks</code> returns <code>{"tasks":[...]}</code>.
+            <code>/users</code> returns <code>{"users":[...]}</code> containing
+            staff only; the optional role parameter is descriptive and does not
+            broaden the result.
+          </p>
+        </details>
+        <h3>Consistent errors</h3>
+        <pre><code>{
+  "error": {
+    "code":"FORBIDDEN",
+    "message":"Only administrators can perform this action."
+  }
+}</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>400</td>
+                <td>
+                  Invalid JSON or input fields, body limit, task validation.
+                </td>
+              </tr>
+              <tr>
+                <td>401</td>
+                <td>
+                  Invalid credentials/challenge or missing, invalid, expired
+                  token.
+                </td>
+              </tr>
+              <tr>
+                <td>403</td>
+                <td>Authenticated caller lacks the required role.</td>
+              </tr>
+              <tr>
+                <td>404</td>
+                <td>Unknown resource or development route disabled.</td>
+              </tr>
+              <tr>
+                <td>429</td>
+                <td>Rate limited; Retry-After header supplied.</td>
+              </tr>
+              <tr>
+                <td>500 / 503</td>
+                <td>
+                  Internal failure / email service unavailable. Internal details
+                  are not returned.
+                </td>
+              </tr>
+              <tr>
+                <td>408 / 405</td>
+                <td>
+                  Transport timeout / unsupported HTTP method; framework
+                  responses may have no JSON body.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="workflow">
+        <div class="kicker">ACCEPTANCE</div>
+        <h2>The complete assessment, step by step</h2>
+        <ol class="steps">
+          <li>Open the UI and click <strong>Create demo users</strong>.</li>
+          <li>
+            Sign in as <strong>Admin</strong> with the local credentials. Login
+            returns a challenge, not a JWT.
+          </li>
+          <li>
+            Click <strong>View development email</strong> to retrieve the code.
+          </li>
+          <li>Enter the code and click <strong>Verify and sign in</strong>.</li>
+          <li>Create exactly five tasks using the task form.</li>
+          <li>
+            Select exactly three checkboxes, choose <strong>James Bond</strong>,
+            and click <strong>Assign selected (3)</strong>.
+          </li>
+          <li>
+            Sign out. Start login as James Bond and retrieve his development
+            email code.
+          </li>
+          <li>Verify his code to receive a staff JWT.</li>
+          <li>
+            Click <strong>Test create permission</strong>. The UI sends a real
+            POST /tasks and displays the server's 403 Forbidden result.
+          </li>
+          <li>
+            Confirm <strong>My tasks</strong> shows exactly three assigned
+            tasks.
+          </li>
+          <li>
+            Click <strong>Refresh tasks</strong>. Confirm
+            <code>cache.hit = true</code>.
+          </li>
+        </ol>
+        <p>
+          For a repeatable automated run, use <code>make acceptance</code> for
+          the API and <code>make e2e</code> for the browser. Both start an
+          isolated API with temporary storage and preserve the main development
+          database.
+        </p>
+        <h3>Manual curl example</h3>
+        <pre><code>curl -sS http://localhost:8080/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"AdminDemo!2026"}'
+
+curl -sS 'http://localhost:8080/dev/email-logs/latest?login_challenge_id=CHALLENGE_ID'
+
+curl -sS http://localhost:8080/auth/verify-2fa \
+  -H 'Content-Type: application/json' \
+  -d '{"login_challenge_id":"CHALLENGE_ID","code":"123456"}'
+
+curl -sS http://localhost:8080/tasks/view-my-tasks \
+  -H 'Authorization: Bearer ACCESS_TOKEN'</code></pre>
+        <p>
+          Replace placeholders with real response values. Never commit returned
+          tokens or production passwords.
+        </p>
+      </section>
+      <section id="cache">
+        <div class="kicker">DATA FLOW</div>
+        <h2>A cache you can inspect</h2>
+        <p>
+          The task service uses a bounded Moka cache: at most 1,000 user
+          entries, each expiring 60 seconds after insertion. The key comes from
+          the authenticated user's database record.
+        </p>
+        <div class="grid">
+          <div class="panel">
+            <h3>First read</h3>
+            <p>
+              Authenticate → check cache → read SQLite → store tasks → return
+              <code>hit: false</code>.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Repeat read</h3>
+            <p>
+              Authenticate → retrieve stored tasks → return
+              <code>hit: true</code>.
+            </p>
+          </div>
+        </div>
+        <p>
+          Assignment commits before invalidating entries for both old and new
+          assignees. A shared asynchronous gate serializes task reads with
+          assignment/invalidation, preventing an in-flight read from
+          repopulating stale data. Creating an unassigned task does not change
+          anyone's assigned-task cache.
+        </p>
+        <div class="callout note">
+          This consistency strategy is intentionally single-process. Cache
+          entries disappear on restart. Before adding API replicas, replace
+          local coordination with shared cache/versioning and shared rate
+          limits. Responses use <code>Cache-Control: no-store</code>; the
+          reported hit is from the server's application cache, not the browser.
+        </div>
+      </section>
+      <section id="testing">
+        <div class="kicker">VERIFICATION</div>
+        <h2>Tests that exercise behavior</h2>
+        <pre><code>make check             # Docker: format, Clippy, API tests, UI lint/tests/build
+make check-local       # Same checks using installed Rust and Node
+make acceptance        # Isolated API assessment
+cd frontend && npx playwright install chromium && cd ..
+make e2e               # Real browser against real API; isolated data
+# Optional advisory checks:
+cargo install cargo-audit --locked
+make audit</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Suite</th>
+                <th>What it proves</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rust integration</td>
+                <td>
+                  Five tasks / three assignments / 403; challenge expiry,
+                  attempts, replay and simultaneous consumption; JWT rejection;
+                  current roles; transaction rollback; owner isolation; input
+                  validation; disabled development routes; rate limits; cache
+                  expiry.
+                </td>
+              </tr>
+              <tr>
+                <td>Frontend unit</td>
+                <td>
+                  JWT headers, request DTOs, session-expiry handling, network
+                  errors, two-step login, empty state, cache status, 403
+                  feedback, safe text rendering.
+                </td>
+              </tr>
+              <tr>
+                <td>Playwright</td>
+                <td>
+                  Creates both users, completes both logins, creates five tasks,
+                  assigns three, confirms server 403 and cache hit, checks
+                  mobile overflow and in-memory token behavior.
+                </td>
+              </tr>
+              <tr>
+                <td>Static checks</td>
+                <td>
+                  rustfmt, Clippy with warnings denied, ESLint with warnings
+                  denied, strict TypeScript, production frontend build.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Rust tests use temporary SQLite databases. Browser tests reserve ports
+          8081/5174; API acceptance uses 18080. Playwright writes desktop/mobile
+          screenshots under <code>frontend/test-results/</code>. Failing tests
+          return nonzero exit codes.
+        </p>
+      </section>
+      <section id="security">
+        <div class="kicker">SECURITY BY DESIGN</div>
+        <h2>OWASP Top 10:2025 mapping</h2>
+        <p>
+          This is a control map, not a security certification. Refer to the
+          <a href="https://top10.owasp.org/2025/">official OWASP list</a> and
+          <a
+            href="https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+            >MFA guidance</a
+          >
+          when extending the application.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Risk</th>
+                <th>Implemented approach</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A01 · Access control</td>
+                <td>
+                  Service-level admin checks; authenticated ownership; role
+                  loaded from database; per-user cache keys.
+                </td>
+              </tr>
+              <tr>
+                <td>A02 · Misconfiguration</td>
+                <td>
+                  Loopback Docker ports, explicit development mode, restricted
+                  CORS, startup secret validation.
+                </td>
+              </tr>
+              <tr>
+                <td>A03 · Supply chain</td>
+                <td>
+                  Committed dependency lockfiles; locked builds; audit command.
+                </td>
+              </tr>
+              <tr>
+                <td>A04 · Cryptography</td>
+                <td>
+                  Argon2id passwords; random codes; separate HMAC and JWT
+                  secrets; SMTP TLS.
+                </td>
+              </tr>
+              <tr>
+                <td>A05 · Injection</td>
+                <td>Bound SQL parameters, strict DTOs, React text escaping.</td>
+              </tr>
+              <tr>
+                <td>A06 · Design</td>
+                <td>
+                  Explicit challenge lifecycle and ownership rules;
+                  transactional bulk assignment.
+                </td>
+              </tr>
+              <tr>
+                <td>A07 · Authentication</td>
+                <td>
+                  Limited attempts, expiring codes/tokens, replay prevention,
+                  sensitive-route rate limits.
+                </td>
+              </tr>
+              <tr>
+                <td>A08 · Integrity</td>
+                <td>
+                  Algorithm, issuer, audience and signature validation; schema
+                  constraints.
+                </td>
+              </tr>
+              <tr>
+                <td>A09 · Logging</td>
+                <td>
+                  Structured auth/denial/assignment events; secrets excluded;
+                  deployment supplies alerting.
+                </td>
+              </tr>
+              <tr>
+                <td>A10 · Exceptional conditions</td>
+                <td>
+                  Safe errors, bounded bodies/caches, timeouts, transaction
+                  rollback, graceful shutdown.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="operations">
+        <div class="kicker">OPERATIONS</div>
+        <h2>Development convenience, explicit boundaries</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>APP_ENV</code></td>
+                <td>
+                  Only <code>development</code> enables seed and email
+                  inspection routes. Other values use production behavior.
+                </td>
+              </tr>
+              <tr>
+                <td><code>DATABASE_URL</code></td>
+                <td>SQLite location; Docker overrides to its data volume.</td>
+              </tr>
+              <tr>
+                <td><code>JWT_SECRET / OTP_SECRET</code></td>
+                <td>
+                  Distinct secrets, each at least 32 bytes; generated by setup.
+                  Use a secrets manager in deployment.
+                </td>
+              </tr>
+              <tr>
+                <td><code>SEED_ADMIN_PASSWORD / SEED_STAFF_PASSWORD</code></td>
+                <td>
+                  Development credentials. Must be removed from production
+                  configuration.
+                </td>
+              </tr>
+              <tr>
+                <td><code>FRONTEND_ORIGIN</code></td>
+                <td>One permitted browser origin.</td>
+              </tr>
+              <tr>
+                <td>
+                  <code
+                    >SMTP_HOST / SMTP_USERNAME / SMTP_PASSWORD / SMTP_FROM</code
+                  >
+                </td>
+                <td>
+                  Required in production; TLS SMTP delivery replaces the
+                  development outbox.
+                </td>
+              </tr>
+              <tr>
+                <td><code>BIND_ADDRESS / RUST_LOG</code></td>
+                <td>API listener and logging filter.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Before a production deployment</h3>
+        <p>
+          Use a TLS reverse proxy and same-origin frontend/API routing, a secret
+          manager, database backups, centralized log retention and alerts, and
+          an administrative provisioning process. Production mode deliberately
+          offers no public user creation endpoint. Do not deploy the development
+          Compose stack as a public service.
+        </p>
+        <p>
+          Local rate limits are 20 requests per minute per connection IP and
+          sensitive path, or five for seeding. Forwarded headers are not
+          trusted. With Vite proxying, browser calls share the proxy IP. A
+          production edge should enforce distributed IP/account limits and
+          concurrency limits. Bulk assignment is capped at 100 IDs; list
+          endpoints are unpaginated for this small assessment and should gain
+          pagination before scaling.
+        </p>
+        <p>
+          The database is persistent, while caches, rate counters, and
+          development emails are process-local. API hot reload restarts these
+          ephemeral stores. The health endpoint reports process liveness, not
+          database/SMTP readiness. Production account recovery, refresh tokens,
+          revocation, pagination, and distributed deployment are outside this
+          assessment.
+        </p>
+        <p>
+          Frontend source edits use Vite HMR. Rust source and migration edits
+          trigger watchexec to rebuild and restart the API. New migration files
+          apply on restart; modifying an already-applied migration correctly
+          triggers a checksum error.
+        </p>
+      </section>
+      <section id="troubleshooting">
+        <div class="kicker">WHEN SOMETHING NEEDS ATTENTION</div>
+        <h2>Common fixes</h2>
+        <details>
+          <summary>Docker cannot connect</summary>
+          <p>
+            Start Docker Desktop or the Docker daemon, then run
+            <code>docker info</code>. Resolve device permissions before
+            rerunning <code>make dev-up</code>.
+          </p>
+        </details>
+        <details>
+          <summary>The initial startup takes a while</summary>
+          <p>
+            Rust builds dependencies inside its own target volume. Run
+            <code>make dev-logs</code> to see progress. Compose waits for the
+            API health check before starting the UI.
+          </p>
+        </details>
+        <details>
+          <summary>rustc or cargo is not found</summary>
+          <p>
+            Run <code>make install-rust</code>, then
+            <code>source "$HOME/.cargo/env"</code>, or open a new terminal.
+            Confirm using <code>rustc --version</code>.
+          </p>
+        </details>
+        <details>
+          <summary>Code invalid, expired, or missing</summary>
+          <p>
+            Click Start again to obtain a new challenge. Fetch its matching
+            development email and enter all six digits. Older challenges are
+            invalidated by a new login. Hot reload clears the development
+            outbox.
+          </p>
+        </details>
+        <details>
+          <summary>429 Too Many Requests</summary>
+          <p>
+            Wait at least 60 seconds before retrying. Automated tests should use
+            their isolated API, rather than repeatedly exercising the main
+            development instance.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Demo credentials changed in .env but login still fails
+          </summary>
+          <p>
+            Seeding intentionally never replaces existing passwords. Use the
+            original credentials for the persisted database, or create a
+            separate disposable database for another run. Do not delete a data
+            volume you need.
+          </p>
+        </details>
+        <details>
+          <summary>Port already in use</summary>
+          <p>
+            Stop the conflicting service. Main development uses 5173/8080,
+            browser tests use 5174/8081, and API acceptance uses 18080.
+          </p>
+        </details>
+        <details>
+          <summary>Browser tests cannot launch Chromium</summary>
+          <p>
+            Install it with
+            <code>cd frontend &amp;&amp; npx playwright install chromium</code>.
+            On a minimal Linux host, Playwright may also need OS browser
+            libraries via <code>npx playwright install-deps chromium</code>.
+          </p>
+        </details>
+      </section>
+      <footer>
+        Taskflow · Engineering guide. Source of truth: application DTOs,
+        versioned migrations, and executable tests.<br />Framework reference:
+        <a href="https://docs.rs/axum/latest/axum/">Axum documentation</a>. Rust
+        release:
+        <a href="https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/"
+          >1.100.1 stable</a
+        >.
+      </footer>
+    </main>
+    <script>
+      for (const block of document.querySelectorAll("pre")) {
+        const button = document.createElement("button");
+        button.textContent = "Copy";
+        button.type = "button";
+        button.setAttribute("aria-label", "Copy code example");
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(
+              block.querySelector("code").textContent,
+            );
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Select text to copy";
+          }
+          setTimeout(() => {
+            button.textContent = "Copy";
+          }, 2000);
+        });
+        block.prepend(button);
+      }
+    </script>
+  </body>
+</html>

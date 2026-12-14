@@ -1,0 +1,4 @@
+FROM node:24-bookworm-slim
+WORKDIR /app/frontend
+EXPOSE 5173
+CMD ["sh", "-c", "npm ci --no-fund && npm run dev"]
