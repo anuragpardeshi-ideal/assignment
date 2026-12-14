@@ -12,7 +12,7 @@ describe('API client', () => {
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer access-token' },
-        body: JSON.stringify({ title: 'Test', description: 'Description' }),
+        body: JSON.stringify({ title: 'Test', description: 'Description', priority: 'medium' }),
       }),
     )
   })
